@@ -33,6 +33,11 @@ fn identity(id: &str) -> (String, &str, &[u8]) {
             "geosptstruct",
             include_bytes!("../../../public/assets/desktop/geosptstruct.png"),
         ),
+        "whiteboardstruct" => (
+            "openstruct-whiteboardstruct.desktop".into(),
+            "whiteboardstruct",
+            include_bytes!("../../../public/assets/desktop/whiteboardstruct.png"),
+        ),
         _ => (format!("openstruct-{id}.desktop"), id, LAUNCHER_ICON),
     }
 }
@@ -121,6 +126,7 @@ pub(crate) fn write_app_shortcut(data: &Path, item: &Installed) -> Result<PathBu
         "consolostruct" => "ConsoloStruct",
         "armadurastruct" => "ArmaduraStruct",
         "geosptstruct" => "GeoSPT",
+        "whiteboardstruct" => "WhiteboardStruct",
         _ => &item.name,
     };
     ensure!(

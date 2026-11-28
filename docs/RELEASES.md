@@ -299,3 +299,9 @@ Exemplo de publicação, somente depois da validação e da preparação da tag:
 O Launcher já trata os aplicativos por ID e recebe o GeoSPT pelo catálogo assinado, sem exigir uma mudança em seu núcleo. O símbolo genérico OpenStruct é usado nesta etapa. Arte e página própria no site serão tratadas separadamente.
 
 O inicializador de distribuição inclui o GeoSPT como produto delegado. Ele não exige administração sobre a fonte pública do Itaner e não instala Secrets nem workflows naquele repositório.
+
+## WhiteboardStruct
+
+O arquivo `.github/whiteboardstruct-release-request.json` identifica a tag e o SHA completo da fonte em `ricardocorsini/white-board-struct`. O PR de publicação executa a homologação de NSIS e AppImage com o núcleo de instalação do Launcher. Em runners isolados, ele usa uma versão de teste 0.0.99, atualiza para a candidata, abre a mesma aula nas duas versões e verifica seus bytes após a desinstalação. As assinaturas de homologação valem apenas no teste.
+
+Ao mesclar a solicitação em master, o publicador delegado compila a tag conferida, assina os instaladores e o manifesto e publica no hub com o prefixo `whiteboardstruct-v`. As notas vêm de `.github/release-notes/vX.Y.Z.md` no commit do produto. O catálogo conserva o identificador de ícone compatível com os Launchers 0.2.x. A gravura de Sócrates e o ícone do menu Linux estão incluídos no código desta revisão do Launcher.
