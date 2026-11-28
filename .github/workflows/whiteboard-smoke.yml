@@ -19,8 +19,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          path: launcher
           persist-credentials: false
       - id: request
+        working-directory: launcher
         shell: bash
         run: |
           node --input-type=module <<'JS'
@@ -44,7 +46,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
-            . -> target
+            launcher -> target
             whiteboard/src-tauri -> target
       - if: runner.os == 'Linux'
         run: |
@@ -76,9 +78,10 @@ jobs:
                   print(f'{key}={saved}',file=env)
               print('WBS_PYTHON='+ (sys.executable if windows else '/usr/bin/python3'),file=env)
               print('WBS_FIXTURE='+str(root/'tests/fixtures/whiteboardstruct-0.1.0.wbs'),file=env)
-              print('WBS_PROBE='+str(Path('scripts/whiteboard-open-smoke.py').resolve()),file=env)
+              print('WBS_PROBE='+str(Path('launcher/scripts/whiteboard-open-smoke.py').resolve()),file=env)
           PY
       - name: Instalar, abrir, atualizar e desinstalar com o núcleo do Launcher
+        working-directory: launcher
         shell: bash
         env:
           WBS_VERSION: ${{ steps.request.outputs.version }}
