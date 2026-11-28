@@ -14,17 +14,27 @@ fn whiteboard_install_update_remove() -> anyhow::Result<()> {
     let lesson = library.join("Aula salva.wbs");
     let original = fs::read(env::var("WBS_FIXTURE")?)?;
     let catalog: Catalog = serde_json::from_str(include_str!("../../../catalog/bundled.json"))?;
-    let app = catalog.apps.iter().find(|p| p.id == "whiteboardstruct").unwrap();
+    let app = catalog
+        .apps
+        .iter()
+        .find(|p| p.id == "whiteboardstruct")
+        .unwrap();
     // This key exists only in the isolated smoke test.
     let key = SigningKey::from_bytes(&[1; 32]);
     let trust = Trust {
         catalog_url: None,
-        keys: BTreeMap::from([("smoke".into(), STANDARD.encode(key.verifying_key().as_bytes()))]),
+        keys: BTreeMap::from([(
+            "smoke".into(),
+            STANDARD.encode(key.verifying_key().as_bytes()),
+        )]),
         allowed_hosts: vec![],
     };
     let mut last = None;
     let candidate = env::var("WBS_VERSION")?;
-    for (version, location) in [("0.0.99", "WBS_PREVIOUS"), (candidate.as_str(), "WBS_CANDIDATE")] {
+    for (version, location) in [
+        ("0.0.99", "WBS_PREVIOUS"),
+        (candidate.as_str(), "WBS_CANDIDATE"),
+    ] {
         let source = PathBuf::from(env::var(location)?);
         let mut asset = Package {
             platform: env::consts::OS.into(),
@@ -38,7 +48,10 @@ fn whiteboard_install_update_remove() -> anyhow::Result<()> {
             min_launcher_version: "0.2.0".into(),
             executable: cfg!(windows).then(|| "whiteboard-struct.exe".into()),
         };
-        asset.signature = STANDARD.encode(key.sign(asset.signed_message(&app.id, version).as_bytes()).to_bytes());
+        asset.signature = STANDARD.encode(
+            key.sign(asset.signed_message(&app.id, version).as_bytes())
+                .to_bytes(),
+        );
         asset.verify_signature(&trust, &app.id, version)?;
         let executable = platform::install(&source, &root, app, version, &asset)?;
         let item = Installed {
