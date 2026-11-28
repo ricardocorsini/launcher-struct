@@ -1,0 +1,97 @@
+name: Homologar WhiteboardStruct no Launcher
+on:
+  pull_request:
+    paths:
+      - '.github/whiteboardstruct-release-request.json'
+      - '.github/workflows/whiteboard-smoke.yml'
+      - 'scripts/whiteboard-open-smoke.py'
+      - 'crates/launcher-core/tests/whiteboard_release.rs'
+permissions:
+  contents: read
+jobs:
+  lifecycle:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: launcher
+          persist-credentials: false
+      - id: request
+        working-directory: launcher
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const {commit, tag} = JSON.parse(fs.readFileSync('.github/whiteboardstruct-release-request.json'));
+          assert.match(commit, /^[0-9a-f]{40}$/);
+          assert.match(tag, /^v\d+\.\d+\.\d+$/);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `commit=${commit}\nversion=${tag.slice(1)}\n`);
+          JS
+      - uses: actions/checkout@v4
+        with:
+          repository: ricardocorsini/white-board-struct
+          ref: ${{ steps.request.outputs.commit }}
+          path: whiteboard
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            launcher -> target
+            whiteboard/src-tauri -> target
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev patchelf xvfb dbus-x11 at-spi2-core python3-pyatspi python3-psutil
+      - if: runner.os == 'Windows'
+        run: python -m pip install pywinauto psutil
+      - run: npm ci
+        working-directory: whiteboard
+      - name: Gerar os dois instaladores e conferir a versão candidata
+        shell: bash
+        env:
+          WBS_VERSION: ${{ steps.request.outputs.version }}
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+        run: |
+          python - <<'PY'
+          import json, os, shutil, subprocess, sys
+          from pathlib import Path
+          root = Path('whiteboard').resolve()
+          windows = os.name == 'nt'
+          kind, ext = ('nsis','exe') if windows else ('appimage','AppImage')
+          assert json.loads((root/'src-tauri/tauri.conf.json').read_text())['version'] == os.environ['WBS_VERSION']
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env:
+              for key, extra in [('WBS_PREVIOUS',['--config',json.dumps({'version':'0.0.99'})]), ('WBS_CANDIDATE',[])]:
+                  subprocess.run(['node','node_modules/@tauri-apps/cli/tauri.js','build','--bundles',kind,*extra],cwd=root,check=True)
+                  package, = (root/'src-tauri/target/release/bundle'/kind).glob('*.'+ext)
+                  saved = Path(os.environ['RUNNER_TEMP'])/(key+'.'+ext)
+                  shutil.move(package,saved)
+                  print(f'{key}={saved}',file=env)
+              print('WBS_PYTHON='+ (sys.executable if windows else '/usr/bin/python3'),file=env)
+              print('WBS_FIXTURE='+str(root/'tests/fixtures/whiteboardstruct-0.1.0.wbs'),file=env)
+              print('WBS_PROBE='+str(Path('launcher/scripts/whiteboard-open-smoke.py').resolve()),file=env)
+          PY
+      - name: Instalar, abrir, atualizar e desinstalar com o núcleo do Launcher
+        working-directory: launcher
+        shell: bash
+        env:
+          WBS_VERSION: ${{ steps.request.outputs.version }}
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --force-renderer-accessibility
+          GTK_MODULES: gail:atk-bridge
+          NO_AT_BRIDGE: '0'
+          WEBKIT_DISABLE_DMABUF_RENDERER: '1'
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          prefix=()
+          if [[ "$RUNNER_OS" == Linux ]]; then prefix=(xvfb-run -a dbus-run-session --); fi
+          "${prefix[@]}" cargo test -p launcher-core --locked --test whiteboard_release -- --ignored --nocapture

@@ -1,15 +1,21 @@
 import { test, expect } from '@playwright/test';
-import bundled from '../../catalog/bundled.json' with { type: 'json' };
+import catalog from '../../catalog/bundled.json' with { type: 'json' };
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.product-card')).toHaveCount(bundled.apps.length);
+  await expect(page.locator('.product-card')).toHaveCount(catalog.apps.length);
 });
 test('catálogo real, detalhes e nenhum instalador fictício', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Grandes ideias. Ferramentas abertas.' }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Instalar', exact: true })).toHaveCount(0);
+  const whiteboard = page.locator('.product-card').filter({ hasText: 'WhiteboardStruct' });
+  await expect(whiteboard.locator('.product-icon img')).toHaveAttribute(
+    'src',
+    '/assets/whiteboardstruct-socrates.webp',
+  );
+  await expect(whiteboard.locator('.product-icon img')).toHaveJSProperty('naturalWidth', 768);
   await page.getByRole('button', { name: 'MolaStruct', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'MolaStruct' });
   await expect(dialog).toBeVisible();
@@ -32,7 +38,7 @@ test('busca com acentos, filtros e ausência de resultados', async ({ page }) =>
     .fill('inexistente');
   await expect(page.getByRole('heading', { name: 'Nenhum aplicativo encontrado' })).toBeVisible();
   await page.getByRole('button', { name: 'Limpar filtros' }).click();
-  await expect(page.locator('.product-card')).toHaveCount(bundled.apps.length);
+  await expect(page.locator('.product-card')).toHaveCount(catalog.apps.length);
   await page.getByRole('combobox', { name: 'Todas as áreas' }).selectOption('Concreto armado');
   await expect(page.locator('.product-title')).toHaveText('ConsoloStruct');
 });
@@ -51,12 +57,12 @@ test('lista persistente e menu de versões', async ({ page }) => {
 test('oculta e restaura aplicativos pelas configurações', async ({ page }) => {
   await page.getByLabel('Opções do aplicativo: MolaStruct').click();
   await page.getByRole('button', { name: 'Ocultar aplicativo', exact: true }).click();
-  await expect(page.locator('.product-card')).toHaveCount(bundled.apps.length - 1);
+  await expect(page.locator('.product-card')).toHaveCount(catalog.apps.length - 1);
   await page.getByRole('button', { name: 'Configurações', exact: true }).click();
   await page.getByRole('button', { name: 'Mostrar todos', exact: true }).click();
   await page.getByRole('button', { name: 'Salvar configurações' }).click();
   await page.getByRole('button', { name: 'Todos os aplicativos', exact: false }).first().click();
-  await expect(page.locator('.product-card')).toHaveCount(bundled.apps.length);
+  await expect(page.locator('.product-card')).toHaveCount(catalog.apps.length);
 });
 test('tema, idioma e atalhos funcionam e persistem', async ({ page }) => {
   await page.getByRole('button', { name: 'Configurações', exact: true }).click();

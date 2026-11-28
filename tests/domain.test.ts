@@ -120,6 +120,7 @@ describe('catálogo e progresso', () => {
       'geosptstruct',
       'geostruct',
       'mathstruct',
+      'whiteboardstruct',
     ]);
     expect(filterApps(s, 'all', '', 'Fundações', 'az').map((app) => app.id)).toEqual([
       'geosptstruct',
