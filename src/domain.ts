@@ -93,6 +93,7 @@ export function percentage(job: Job): number {
 }
 // Keep the catalog's legacy icon enum compatible with installed launchers.
 export const iconPath = (app: Product) => {
+  if (app.id === 'whiteboardstruct') return '/assets/whiteboardstruct-socrates.webp';
   if (app.id === 'geosptstruct') return '/assets/geosptstruct-athena.webp';
   if (app.id === 'armadurastruct') return '/assets/armadurastruct-hephaestus.webp';
   return `/assets/${['consolostruct-atlas', 'molastruct-gaia'].includes(app.icon) ? `${app.icon}.webp` : 'openstruct-mark.svg'}`;

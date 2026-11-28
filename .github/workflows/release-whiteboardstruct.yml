@@ -1,0 +1,53 @@
+name: Publish WhiteboardStruct
+
+on:
+  push:
+    branches: [master]
+    paths: [.github/whiteboardstruct-release-request.json]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag preparada no WhiteboardStruct
+        type: string
+        required: true
+      commit:
+        description: SHA completo correspondente à tag
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  request:
+    runs-on: ubuntu-22.04
+    outputs:
+      tag: ${{ steps.request.outputs.tag }}
+      commit: ${{ steps.request.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+      - id: request
+        run: node scripts/whiteboardstruct-release-request.mjs
+        env:
+          RELEASE_INPUT_TAG: ${{ inputs.tag }}
+          RELEASE_INPUT_COMMIT: ${{ inputs.commit }}
+  release:
+    needs: request
+    permissions:
+      contents: write
+    uses: ricardocorsini/openstruct-catalog/.github/workflows/release-product.yml@48bb44c784a18f904418102ce8fd6a0a23efb17e
+    with:
+      product-id: whiteboardstruct
+      tag: ${{ needs.request.outputs.tag }}
+      source-repository: ricardocorsini/white-board-struct
+      source-commit: ${{ needs.request.outputs.commit }}
+      distribution-repo: ricardocorsini/openstruct-catalog
+      tooling-ref: 48bb44c784a18f904418102ce8fd6a0a23efb17e
+    secrets:
+      package-signing-key: ${{ secrets.OPENSTRUCT_PACKAGE_KEY }}
+      distribution-token: ${{ secrets.OPENSTRUCT_DISTRIBUTION_TOKEN }}
