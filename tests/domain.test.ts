@@ -119,6 +119,7 @@ describe('catálogo e progresso', () => {
       'consolostruct',
       'geosptstruct',
       'geostruct',
+      'mathstruct',
       'whiteboardstruct',
     ]);
     expect(filterApps(s, 'all', '', 'Fundações', 'az').map((app) => app.id)).toEqual([
@@ -159,4 +160,10 @@ it('GeoStruct anuncia modelagem e aguarda pacotes assinados', () => {
   expect(app.notice).toContain('não calcula FS');
   expect(appStatus(app, s)).toBe('unpublished');
   expect(compatibleReleases(app, s)).toEqual([]);
+});
+
+it('associa a arte de Pitágoras ao MathStruct e aguarda pacotes assinados', () => {
+  const app = snapshot().catalog.apps.find((item) => item.id === 'mathstruct')!;
+  expect(app.releases).toEqual([]);
+  expect(iconPath(app)).toBe('/assets/mathstruct-pitagoras.webp');
 });

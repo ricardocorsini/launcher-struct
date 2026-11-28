@@ -18,6 +18,11 @@ fn identity(id: &str) -> (String, &str, &[u8]) {
             "molasstruct",
             include_bytes!("../../../public/assets/desktop/molastruct.png"),
         ),
+        "mathstruct" => (
+            "math-struct.desktop".into(),
+            "math-struct",
+            include_bytes!("../../../public/assets/desktop/mathstruct.png"),
+        ),
         "consolostruct" => (
             "consolostruct.desktop".into(),
             "consolostruct",
