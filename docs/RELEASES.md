@@ -299,3 +299,7 @@ Exemplo de publicação, somente depois da validação e da preparação da tag:
 O Launcher já trata os aplicativos por ID e recebe o GeoSPT pelo catálogo assinado, sem exigir uma mudança em seu núcleo. O símbolo genérico OpenStruct é usado nesta etapa. Arte e página própria no site serão tratadas separadamente.
 
 O inicializador de distribuição inclui o GeoSPT como produto delegado. Ele não exige administração sobre a fonte pública do Itaner e não instala Secrets nem workflows naquele repositório.
+
+## MathStruct
+
+O workflow **Publish MathStruct** usa a tag e o commit imutáveis do repositório `ricardocorsini/math-struct` indicados em `.github/mathstruct-release-request.json`. As notas vêm de `.github/release-notes/<tag>.md` na mesma revisão do aplicativo. O hub publica os pacotes x86_64 NSIS e AppImage, verifica os hashes e inclui o manifesto assinado no catálogo. [Releases do MathStruct](https://github.com/ricardocorsini/openstruct-catalog/releases?q=mathstruct)
