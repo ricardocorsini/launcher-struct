@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import bundled from '../../catalog/bundled.json';
+import bundled from '../../catalog/bundled.json' with { type: 'json' };
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
