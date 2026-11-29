@@ -40,7 +40,8 @@ fn bundled_catalog_is_valid_and_has_no_fictional_downloads() {
     let catalog: Catalog =
         serde_json::from_str(include_str!("../../../catalog/bundled.json")).unwrap();
     catalog.validate(&trust).unwrap();
-    assert_eq!(catalog.apps.len(), 7);
+    assert_eq!(catalog.apps.len(), 8);
+    assert!(catalog.apps.iter().any(|app| app.id == "revisastruct"));
     assert!(catalog.apps.iter().any(|app| app.id == "mathstruct"));
     assert!(catalog.apps.iter().all(|app| app.releases.is_empty()));
     let geospt = catalog
